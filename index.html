@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGENCY 2026 | Hyper-Future</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Syncopate:wght@400;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP for High-Performance Animation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/lenis@1.0.45/dist/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Syncopate', 'sans-serif'],
+                    },
+                    colors: {
+                        black: '#030303',
+                        dark: '#0a0a0a',
+                        acid: '#ccff00', /* Acid Lime */
+                        white: '#f2f2f2',
+                        glass: 'rgba(255, 255, 255, 0.03)',
+                    },
+                    backgroundImage: {
+                        'grid-pattern': "linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px)",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html,
+        body {
+            width: 100vw;
+            overflow-x: hidden;
+            background-color: #030303;
+            color: #f2f2f2;
+            cursor: none;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot,
+        .cursor-outline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            z-index: 9999;
+            pointer-events: none;
+        }
+
+        .cursor-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #ccff00;
+        }
+
+        .cursor-outline {
+            width: 40px;
+            height: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            transition: width 0.2s, height 0.2s;
+        }
+
+        body:hover .cursor-outline {
+            width: 60px;
+            height: 60px;
+            border-color: #ccff00;
+            opacity: 0.5;
+        }
+
+        /* Grid Background */
+        .bg-grid {
+            background-size: 50px 50px;
+            mask-image: linear-gradient(to bottom, transparent, black 10%, black 90%, transparent);
+        }
+
+        /* Typography Utilities */
+        .text-outline {
+            -webkit-text-stroke: 1px rgba(255, 255, 255, 0.3);
+            color: transparent;
+            transition: all 0.5s ease;
+        }
+
+        .group:hover .text-outline {
+            -webkit-text-stroke: 1px #ccff00;
+            color: transparent;
+        }
+
+        /* Developer System Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #000000;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Inter', monospace;
+        }
+
+        .sys-loader {
+            width: 300px;
+            max-width: 90vw;
+        }
+
+        .sys-status {
+            display: flex;
+            justify-content: space-between;
+            color: #ccff00;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+        }
+
+        .sys-bar-bg {
+            width: 100%;
+            height: 4px;
+            background: #1a1a1a;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .sys-bar-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: #ccff00;
+            box-shadow: 0 0 15px rgba(204, 255, 0, 0.5);
+            transition: width 0.1s ease-out;
+        }
+
+        .sys-log {
+            margin-top: 1rem;
+            height: 1.5rem;
+            color: #666;
+            font-size: 0.7rem;
+            text-align: left;
+            width: 100%;
+        }
+
+        .sys-cursor {
+            display: inline-block;
+            width: 6px;
+            height: 12px;
+            background: #ccff00;
+            vertical-align: middle;
+            margin-left: 4px;
+            animation: blink 1s step-end infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0;
+            }
+        }
+
+        /* Marquee */
+        .marquee {
+            display: flex;
+            overflow: hidden;
+            user-select: none;
+            gap: 2rem;
+        }
+
+        .marquee__group {
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            gap: 2rem;
+            min-width: 100%;
+            animation: scroll 20s linear infinite;
+        }
+
+        @keyframes scroll {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-100%);
+            }
+        }
+
+        /* Image Reveal */
+        .reveal-img {
+            clip-path: inset(0 100% 0 0);
+            transition: clip-path 1s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .reveal-img.active {
+            clip-path: inset(0 0 0 0);
+        }
+
+        /* Magnet Button */
+        .magnet-btn {
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s cubic-bezier(0.215, 0.61, 0.355, 1);
+        }
+
+        .magnet-btn::after {
+            content: '';
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ccff00;
+            transition: transform 0.5s cubic-bezier(0.19, 1, 0.22, 1);
+            z-index: -1;
+        }
+
+        .magnet-btn:hover::after {
+            transform: translateY(-100%);
+        }
+
+        .magnet-btn:hover {
+            color: black;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #030303;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ccff00;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #b3e600;
+            /* Slightly darker on interaction */
+        }
+    </style>
+</head>
+
+<body class="selection:bg-acid selection:text-black">
+
+    <div id="preloader">
+        <div class="sys-loader">
+            <div class="sys-status">
+                <span>System_Init</span>
+                <span class="sys-percent">0%</span>
+            </div>
+            <div class="sys-bar-bg">
+                <div class="sys-bar-fill"></div>
+            </div>
+            <div class="sys-log">
+                <span class="log-text">>> Establishing Link...</span><span class="sys-cursor"></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot"></div>
+    <div class="cursor-outline"></div>
+
+    <!-- Background Grid -->
+    <div class="fixed inset-0 w-screen h-screen z-[-1] bg-grid-pattern bg-grid opacity-20 pointer-events-none"></div>
+
+    <!-- Navigation -->
+    <!-- Navigation -->
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-screen z-50 px-6 py-6 mix-blend-difference text-white">
+        <div class="w-[90%] max-w-[1600px] mx-auto flex justify-between items-center">
+            <div class="text-xl font-display font-bold tracking-widest">AGENCY<span class="text-acid">.</span></div>
+
+            <div class="hidden md:flex items-center gap-12 font-mono text-xs tracking-[0.2em] uppercase">
+                <a href="#work" class="hover:text-acid transition-colors">[ Projects ]</a>
+                <a href="#services" class="hover:text-acid transition-colors">[ Services ]</a>
+                <a href="#about" class="hover:text-acid transition-colors">[ About ]</a>
+            </div>
+
+            <a href="#contact"
+                class="magnet-btn border border-white/20 px-6 py-2 rounded-full font-mono text-xs uppercase tracking-widest hover:border-acid transition-colors">
+                Start Project
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <main>
+
+        <!-- Hero Section -->
+        <section class="min-h-screen flex flex-col justify-center px-6 relative pt-32">
+
+
+            <div class="w-[90%] max-w-[1600px] mx-auto">
+                <h1 class="font-display text-[12vw] leading-[0.85] font-bold uppercase mix-blend-difference">
+                    <div class="overflow-hidden"><span class="block translate-y-full reveal-text">Digital</span></div>
+                    <div class="overflow-hidden flex items-center gap-4">
+                        <span
+                            class="block translate-y-full reveal-text text-outline hover:text-acid transition-colors">Alchemy</span>
+                        <div class="h-[2vw] bg-acid w-[20vw] mt-2 animate-pulse hidden md:block"></div>
+                    </div>
+                </h1>
+
+                <div class="mt-12 flex flex-col md:flex-row justify-between items-end border-t border-white/10 pt-8">
+                    <p class="font-mono text-sm md:text-base max-w-md text-gray-400">
+                        // We engineer digital dominance for ambitious brands. Minimalist aesthetics. Maximalist
+                        performance.
+                    </p>
+                    <div class="animate-bounce mt-8 md:mt-0">
+                        <i class="fas fa-arrow-down text-acid text-2xl"></i>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Marquee Section -->
+        <section
+            class="py-12 border-y border-white/5 bg-acid text-black overflow-hidden relative -rotate-1 scale-105 transform origin-center">
+            <div class="marquee">
+                <div class="marquee__group">
+                    <span class="text-6xl font-display font-bold">STRATEGY</span>
+                    <i class="fas fa-star text-4xl"></i>
+                    <span class="text-6xl font-display font-bold">DESIGN</span>
+                    <i class="fas fa-star text-4xl"></i>
+                    <span class="text-6xl font-display font-bold">DEVELOPMENT</span>
+                    <i class="fas fa-star text-4xl"></i>
+                    <span class="text-6xl font-display font-bold">MARKETING</span>
+                    <i class="fas fa-star text-4xl"></i>
+                </div>
+                <div class="marquee__group" aria-hidden="true">
+                    <span class="text-6xl font-display font-bold">STRATEGY</span>
+                    <i class="fas fa-star text-4xl"></i>
+                    <span class="text-6xl font-display font-bold">DESIGN</span>
+                    <i class="fas fa-star text-4xl"></i>
+                    <span class="text-6xl font-display font-bold">DEVELOPMENT</span>
+                    <i class="fas fa-star text-4xl"></i>
+                    <span class="text-6xl font-display font-bold">MARKETING</span>
+                    <i class="fas fa-star text-4xl"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services (Accordion Style) -->
+        <section id="services" class="py-32 px-6">
+            <div class="w-[90%] max-w-[1600px] mx-auto">
+                <div class="flex items-baseline justify-between mb-20 border-b border-white/10 pb-8">
+                    <h2 class="font-mono text-sm text-acid tracking-widest">[ 01. CAPABILITIES ]</h2>
+                    <span class="font-mono text-xs text-gray-500">FULL SERVICE STUDIO</span>
+                </div>
+
+                <div class="space-y-0">
+                    <!-- Service 1 -->
+                    <div
+                        class="group border-t border-white/10 py-12 flex flex-col md:flex-row justify-between items-start md:items-center hover:bg-white/5 transition-colors px-4 cursor-pointer">
+                        <h3
+                            class="font-display text-4xl md:text-6xl font-bold uppercase group-hover:translate-x-4 transition-transform duration-500">
+                            Web Design</h3>
+                        <p
+                            class="font-mono text-gray-500 text-sm mt-4 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity justify-self-end">
+                            UI / UX / MOTION</p>
+                    </div>
+                    <!-- Service 2 -->
+                    <div
+                        class="group border-t border-white/10 py-12 flex flex-col md:flex-row justify-between items-start md:items-center hover:bg-white/5 transition-colors px-4 cursor-pointer">
+                        <h3
+                            class="font-display text-4xl md:text-6xl font-bold uppercase text-outline group-hover:text-white group-hover:translate-x-4 transition-transform duration-500">
+                            Development</h3>
+                        <p
+                            class="font-mono text-gray-500 text-sm mt-4 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                            REACT / WEBGL / NEXT.JS</p>
+                    </div>
+                    <!-- Service 3 -->
+                    <div
+                        class="group border-t border-b border-white/10 py-12 flex flex-col md:flex-row justify-between items-start md:items-center hover:bg-white/5 transition-colors px-4 cursor-pointer">
+                        <h3
+                            class="font-display text-4xl md:text-6xl font-bold uppercase group-hover:translate-x-4 transition-transform duration-500">
+                            Branding</h3>
+                        <p
+                            class="font-mono text-gray-500 text-sm mt-4 md:mt-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                            IDENTITY / STRATEGY</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Work Gallery -->
+        <section id="work" class="py-32 px-6 bg-dark">
+            <div class="w-[90%] max-w-[1600px] mx-auto">
+                <div class="flex items-baseline justify-between mb-20 border-b border-white/10 pb-8">
+                    <h2 class="font-mono text-sm text-acid tracking-widest">[ 02. SELECTED PROJECTS ]</h2>
+                    <span class="font-mono text-xs text-gray-500">2024 - 2026</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-24">
+
+                    <!-- Project 1 -->
+                    <div class="group block space-y-4">
+                        <div class="aspect-video overflow-hidden bg-gray-900 relative">
+                            <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1600&auto=format&fit=crop"
+                                class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 ease-in-out"
+                                alt="Project">
+                            <div
+                                class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 backdrop-blur-sm transition-opacity duration-300 flex items-center justify-center">
+                                <div
+                                    class="w-24 h-24 rounded-full border border-acid flex items-center justify-center text-acid font-mono text-xs rotate-[-15deg]">
+                                    VIEW
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-white/20 pb-4">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold">NEO FINANCE</h3>
+                                <p class="font-mono text-xs text-gray-500 mt-1">FINTECH / APP</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Project 2 (Offset) -->
+                    <div class="group block space-y-4 md:mt-32">
+                        <div class="aspect-video overflow-hidden bg-gray-900 relative">
+                            <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1600&auto=format&fit=crop"
+                                class="w-full h-full object-cover grayscale group-hover:grayscale-0 group-hover:scale-110 transition-all duration-700 ease-in-out"
+                                alt="Project">
+                            <div
+                                class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 backdrop-blur-sm transition-opacity duration-300 flex items-center justify-center">
+                                <div
+                                    class="w-24 h-24 rounded-full border border-acid flex items-center justify-center text-acid font-mono text-xs rotate-[15deg]">
+                                    VIEW
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-end border-b border-white/20 pb-4">
+                            <div>
+                                <h3 class="font-display text-2xl font-bold">CYBER COMMERCE</h3>
+                                <p class="font-mono text-xs text-gray-500 mt-1">WEB3 / STORE</p>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA / Footer -->
+        <footer id="contact" class="min-h-screen flex flex-col justify-between px-6 py-12 relative overflow-hidden">
+            <!-- Background Glow -->
+            <div
+                class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[80vw] h-[80vw] bg-acid/5 rounded-full blur-[150px] pointer-events-none">
+            </div>
+
+            <div class="w-[90%] max-w-[1600px] mx-auto border-t border-white/10 pt-8 flex justify-between">
+                <span class="font-mono text-xs text-gray-500">[ 03. CONTACT ]</span>
+                <span class="font-mono text-xs text-gray-500">AVAILABLE FOR HIRE</span>
+            </div>
+
+            <div class="w-[90%] max-w-[1600px] mx-auto text-center z-10">
+                <h2 class="font-display text-[8vw] leading-none font-bold uppercase mb-8">
+                    Have an idea?
+                </h2>
+                <a href="mailto:hello@agency.com" class="inline-block relative group">
+                    <span
+                        class="font-display text-[8vw] leading-none font-bold text-outline uppercase group-hover:text-acid transition-colors duration-300">
+                        Let's Talk
+                    </span>
+                    <div
+                        class="h-1 bg-acid scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left">
+                    </div>
+                </a>
+            </div>
+
+            <div
+                class="w-[90%] max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-end border-t border-white/10 pt-8 z-10">
+                <div class="flex gap-8 mb-8 md:mb-0">
+                    <a href="#" class="font-mono text-xs hover:text-acid">[ INSTAGRAM ]</a>
+                    <a href="#" class="font-mono text-xs hover:text-acid">[ TWITTER ]</a>
+                    <a href="#" class="font-mono text-xs hover:text-acid">[ LINKEDIN ]</a>
+                </div>
+                <div class="text-right">
+                    <p class="font-mono text-xs text-gray-500">&copy; 2026 AGENCY INC.</p>
+                </div>
+            </div>
+        </footer>
+
+    </main>
+
+    <script>
+        // Developer System Preloader
+        // Select elements (using optional chaining/null checks in logic)
+        const sysFill = document.querySelector('.sys-bar-fill');
+        const sysPercent = document.querySelector('.sys-percent');
+        const logText = document.querySelector('.log-text');
+        const preloader = document.getElementById('preloader');
+
+        const logs = [
+            ">> Establishing Link...",
+            ">> Verifying Credentials...",
+            ">> Loading Core Modules...",
+            ">> Decrypting Assets...",
+            ">> Compiling Interface...",
+            ">> Access Granted."
+        ];
+
+        let width = 0;
+        let logIndex = 0;
+
+        const interval = setInterval(() => {
+            // Non-linear progress
+            width += Math.random() * 3 + 0.5;
+            if (width > 100) width = 100;
+
+            // Update UI safely
+            if (sysFill) sysFill.style.width = width + '%';
+            if (sysPercent) sysPercent.textContent = Math.floor(width) + '%';
+
+            // Update logs
+            if (width > 20 && logIndex === 0) { logIndex++; if (logText) logText.textContent = logs[logIndex]; }
+            if (width > 40 && logIndex === 1) { logIndex++; if (logText) logText.textContent = logs[logIndex]; }
+            if (width > 60 && logIndex === 2) { logIndex++; if (logText) logText.textContent = logs[logIndex]; }
+            if (width > 80 && logIndex === 3) { logIndex++; if (logText) logText.textContent = logs[logIndex]; }
+            if (width > 95 && logIndex === 4) { logIndex++; if (logText) logText.textContent = logs[logIndex]; }
+
+            if (width >= 100) {
+                if (logText) logText.textContent = logs[5]; // Access Granted
+                clearInterval(interval);
+
+                setTimeout(() => {
+                    gsap.to(preloader, {
+                        opacity: 0,
+                        duration: 0.8,
+                        ease: "power2.inOut",
+                        onComplete: () => {
+                            if (preloader) preloader.style.display = 'none';
+                            animateHero();
+                        }
+                    });
+                }, 800);
+            }
+        }, 30);
+
+        // Custom Cursor
+        const cursorDot = document.querySelector('.cursor-dot');
+        const cursorOutline = document.querySelector('.cursor-outline');
+
+        window.addEventListener('mousemove', (e) => {
+            const posX = e.clientX;
+            const posY = e.clientY;
+
+            // Dot follows instantly
+            cursorDot.style.left = `${posX}px`;
+            cursorDot.style.top = `${posY}px`;
+
+            // Outline follows with lag
+            cursorOutline.animate({
+                left: `${posX}px`,
+                top: `${posY}px`
+            }, { duration: 500, fill: "forwards" });
+        });
+
+        // Hero Animation
+        function animateHero() {
+            gsap.to('.reveal-text', {
+                y: 0,
+                duration: 1.5,
+                stagger: 0.2,
+                ease: "power4.out"
+            });
+        }
+
+        // Scroll Animations (Simple Intersection Observer for performance)
+        const observerOptions = {
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal-img').forEach(el => observer.observe(el));
+
+        // Lenis Smooth Scroll Setup
+        const lenis = new Lenis({
+            duration: 1.2,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+            direction: 'vertical',
+            gestureDirection: 'vertical',
+            smooth: true,
+            mouseMultiplier: 1,
+            smoothTouch: false,
+            touchMultiplier: 2,
+        });
+
+        function raf(time) {
+            lenis.raf(time);
+            requestAnimationFrame(raf);
+        }
+
+        requestAnimationFrame(raf);
+
+        // Integrate Lenis with GSAP ScrollTrigger
+        lenis.on('scroll', ScrollTrigger.update);
+
+        gsap.ticker.add((time) => {
+            lenis.raf(time * 1000);
+        });
+
+        gsap.ticker.lagSmoothing(0);
+    </script>
+</body>
+
+</html>
